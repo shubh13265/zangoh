@@ -32,7 +32,14 @@ router.post('/', async (req, res, next) => {
     
     await conversation.save();
     
-    // This would normally trigger a WebSocket update
+    // Broadcast status update to all connected clients
+    const broadcast = req.app.get('broadcast');
+    if (broadcast) {
+      broadcast({
+        type: 'conversations_update',
+        data: [conversation]
+      });
+    }
     
     await simulateDelay(300); // Simulate network delay
     
@@ -75,7 +82,14 @@ router.post('/release', async (req, res, next) => {
     
     await conversation.save();
     
-    // This would normally trigger a WebSocket update
+    // Broadcast status update to all connected clients
+    const broadcast = req.app.get('broadcast');
+    if (broadcast) {
+      broadcast({
+        type: 'conversations_update',
+        data: [conversation]
+      });
+    }
     
     await simulateDelay(300); // Simulate network delay
     

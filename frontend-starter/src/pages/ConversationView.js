@@ -245,7 +245,7 @@ const TemplateSelectorModal = ({ isOpen, onClose, onSelect, customerName }) => {
 const ConversationView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { conversations, setConversations } = useAppData();
+  const { conversations, setConversations, updateConversation } = useAppData();
   const [conversation, setConversation] = useState(null);
   const [isIntervening, setIsIntervening] = useState(false);
   const [messageText, setMessageText] = useState('');
@@ -318,6 +318,12 @@ const ConversationView = () => {
     try {
       await api.post('/api/intervene', { conversationId: conversation.id, supervisorId: 'super-1', notes: 'Taking over' });
       setIsIntervening(true);
+      
+      // Update global context state for dashboard sync
+      if (updateConversation) {
+        updateConversation(conversation.id, { status: 'escalated' });
+      }
+      
       toast({ title: 'You have taken over the conversation.', status: 'success' });
     } catch (e) {
       // Mock action in case endpoint isn't fully ready
@@ -362,10 +368,13 @@ const ConversationView = () => {
     try {
       await api.patch(`/api/conversations/${conversation.id}/status`, { status: 'resolved' });
       
+      // Update local component state
       setConversation(prev => ({ ...prev, status: 'resolved' }));
-      setConversations(prev => 
-        prev.map(c => c.id === conversation.id ? { ...c, status: 'resolved' } : c)
-      );
+      
+      // Update global context state for dashboard sync
+      if (updateConversation) {
+        updateConversation(conversation.id, { status: 'resolved' });
+      }
 
       toast({
         title: "Conversation Resolved",

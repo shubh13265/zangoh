@@ -91,7 +91,15 @@ router.post('/:id/messages', async (req, res, next) => {
     
     await conversation.save();
     
-    // This would normally trigger a WebSocket update
+    // Broadcast message update to all connected clients
+    const broadcast = req.app.get('broadcast');
+    if (broadcast) {
+      broadcast({
+        type: 'message_update',
+        conversationId: conversation.id,
+        message: newMessage
+      });
+    }
     
     res.status(201).json(newMessage);
   } catch (error) {
